@@ -49,8 +49,11 @@ class StartupWidget(QWidget):
                 initialize and mount. Defaults to 'all'.
         """
         super().__init__()
-        self.viewer = napari_viewer
-        self.menu_manager = NTEApp.get_instance(napari_viewer).menu_manager
+        # viewer.window.add_plugin_dock_widget passes a proxy of the viewer (the
+        # Plugins menu does not). Unwrap it: Qt rejects the proxied main window,
+        # and our singletons compare viewers by identity.
+        self.viewer = getattr(napari_viewer, "__wrapped__", napari_viewer)
+        self.menu_manager = NTEApp.get_instance(self.viewer).menu_manager
 
         widgets = MENU_WIDGETS
         active_tab = "Getting Started"

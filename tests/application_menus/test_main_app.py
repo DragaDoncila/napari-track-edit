@@ -17,6 +17,7 @@ from napari_track_edit.application_menus.main_app import (
     TrackList_LauncherWidget,
     Visualization_LauncherWidget,
 )
+from napari_track_edit.data_views.views_coordinator.tracks_viewer import TracksViewer
 
 
 def test_startupwidget_initializes_all_tabs(make_napari_viewer):
@@ -62,3 +63,21 @@ def test_tracking_and_editing_group_widgets(qtbot, make_napari_viewer):
     assert isinstance(editing, StartupWidget)
     # Should initialize subset of widgets
     assert len(viewer.window.dock_widgets) == 7
+
+
+def test_open_with_public_plugin_api(make_napari_viewer):
+    """add_plugin_dock_widget hands the widget a viewer proxy, not the viewer."""
+    viewer = make_napari_viewer()
+
+    _, widget = viewer.window.add_plugin_dock_widget(
+        "napari-track-edit", "Open editing widgets"
+    )
+
+    assert widget.viewer is viewer
+    assert "Lineage View" in viewer.window.dock_widgets
+    # the widgets share the TracksViewer that other code gets for this viewer
+    tracks_viewer = TracksViewer.get_instance(viewer)
+    assert tracks_viewer.viewer is viewer
+    assert viewer.window.dock_widgets["Lineage View"].widget().tracks_viewer is (
+        tracks_viewer
+    )

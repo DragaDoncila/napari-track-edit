@@ -81,6 +81,8 @@ class TracksViewer:
 
     @classmethod
     def get_instance(cls, viewer=None):
+        # a plugin's viewer proxy and the viewer it wraps are the same viewer
+        viewer = getattr(viewer, "__wrapped__", viewer)
         if not hasattr(cls, "_instance") or (
             viewer is not None and cls._instance.viewer is not viewer
         ):
